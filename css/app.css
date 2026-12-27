@@ -140,6 +140,28 @@ button, input, textarea, select { font: inherit; }
   letter-spacing: 0.02em;
 }
 .stop { font-size: 16px; font-weight: 650; margin: 2px 0 6px; }
+.slot-photo-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 2px 0 8px;
+}
+.slot-photo {
+  display: block;
+  width: 92px;
+  height: 68px;
+  flex: 0 0 92px;
+  object-fit: cover;
+  border-radius: 8px;
+  background: var(--chip);
+}
+.photo-credit {
+  flex: 1;
+  font-size: 11px;
+  color: var(--muted);
+  margin: 0;
+  line-height: 1.35;
+}
 .meta { font-size: 13px; color: var(--muted); }
 .meta + .meta { margin-top: 4px; }
 .row {
@@ -282,4 +304,9 @@ a.map {
 
 @media (min-width: 720px) {
   body { max-width: 720px; margin: 0 auto; }
+  .slot-photo {
+    width: 120px;
+    height: 84px;
+    flex-basis: 120px;
+  }
 }

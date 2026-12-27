@@ -79,6 +79,23 @@
     return "https://uri.amap.com/search?keyword=" + encodeURIComponent(query) + "&city=" + encodeURIComponent(city || "");
   }
 
+  function photoSrc(src) {
+    const value = String(src || "");
+    return /^img\/[A-Za-z0-9._/-]+\.(jpg|jpeg|png|webp)$/.test(value) ? value : "";
+  }
+
+  function slotPhoto(slot) {
+    const photo = slot && slot.photo;
+    const src = photoSrc(photo && photo.src);
+    if (!src) return "";
+    return `
+      <div class="slot-photo-row">
+        <img class="slot-photo" src="${esc(src)}" alt="${esc((photo && photo.alt) || slot.stop || "行程照片")}" loading="lazy" decoding="async">
+        ${photo.credit ? `<p class="photo-credit">${esc(photo.credit)}</p>` : ""}
+      </div>
+    `;
+  }
+
   function parseHash() {
     const raw = (location.hash || "#/").replace(/^#/, "") || "/";
     const parts = raw.split("/").filter(Boolean);
@@ -432,6 +449,7 @@
         <article class="slot">
           ${slot.time ? `<div class="time">${esc(slot.time)}</div>` : ""}
           <div class="stop">${esc(slot.stop || "未命名時段")}</div>
+          ${slotPhoto(slot)}
           ${slot.how ? `<p class="meta">怎麼去：${esc(slot.how)}</p>` : ""}
           ${slot.note ? `<p class="meta">${esc(slot.note)}</p>` : ""}
           ${slot.map ? `<a class="map" href="${mapUrl(slot.map, trip.city)}">用地圖打開</a>` : ""}
