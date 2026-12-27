@@ -72,7 +72,8 @@ window.TravelStore = (function () {
     } catch {
       live = [];
     }
-    const trips = mergeTrips(published, cacheGet(), live);
+    const builtinIds = new Set((window.BUILTIN_TRIPS || []).map((trip) => trip.id));
+    const trips = mergeTrips(published, cacheGet(), live).filter((trip) => trip && trip.id && !builtinIds.has(trip.id));
     cacheSet(trips);
     return trips;
   }
@@ -134,5 +135,5 @@ window.TravelStore = (function () {
     cacheSet(cacheGet().filter((item) => item.id !== id));
   }
 
-  return { load, save, remove, cacheGet, offlineSave, offlineRemove };
+  return { load, save, remove, cacheGet, cacheSet, offlineSave, offlineRemove };
 })();
