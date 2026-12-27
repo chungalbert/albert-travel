@@ -27,6 +27,13 @@
     return (window.BUILTIN_TRIPS || []).some((trip) => trip.id === id);
   }
 
+  function forgetCachedBuiltins() {
+    if (!store || !store.cacheGet || !store.cacheSet) return;
+    const cached = store.cacheGet() || [];
+    const kept = cached.filter((trip) => trip && trip.id && !isBuiltinId(trip.id));
+    if (kept.length !== cached.length) store.cacheSet(kept);
+  }
+
   function allTrips() {
     const byId = {};
     builtinTrips().forEach((trip) => {
@@ -34,7 +41,8 @@
     });
     (store.cacheGet() || []).forEach((trip) => {
       if (!trip || !trip.id) return;
-      byId[trip.id] = { ...trip, builtin: isBuiltinId(trip.id) };
+      if (isBuiltinId(trip.id)) return;
+      byId[trip.id] = { ...trip, builtin: false };
     });
     const builtinIds = (window.BUILTIN_TRIPS || []).map((trip) => trip.id);
     const seen = new Set();
@@ -829,5 +837,8 @@
   window.addEventListener("hashchange", render);
   if (!location.hash) location.hash = "#/";
   app.innerHTML = `<p class="sub">載入旅遊專案…</p>`;
-  Promise.resolve(store && store.load ? store.load() : null).catch(() => {}).finally(render);
+  Promise.resolve(store && store.load ? store.load() : null).catch(() => {}).finally(() => {
+    forgetCachedBuiltins();
+    render();
+  });
 })();
